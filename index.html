@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1218">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Крокодил — игра для компании</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7c9cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Крокодил">
+<style>
+:root{
+  --bg:#0f1218;--bg2:#151a24;--card:#1a1f2b;--card2:#212736;--text:#eef1f7;--muted:#8b93a7;
+  --accent:#7c9cff;--accent2:#5b7cff;--good:#34d399;--bad:#f87171;--line:#2a3143;
+  --accent-soft:#7c9cff22;--shadow:0 12px 32px -12px rgba(0,0,0,.6);
+}
+body[data-theme="light"]{--bg:#eef1f7;--bg2:#f7f9fc;--card:#ffffff;--card2:#f4f6fb;--text:#161a24;--muted:#5b6478;--accent:#4a6cf7;--accent2:#3a5be0;--good:#16a34a;--bad:#dc2626;--line:#e2e6ef;--accent-soft:#4a6cf722;--shadow:0 12px 32px -14px rgba(20,30,60,.18)}
+body[data-theme="bright"]{--bg:#ff9a56;--bg2:#ff5e62;--card:#ffffff;--card2:#fff6ef;--text:#1f1f1f;--muted:#6b6b6b;--accent:#ff4757;--accent2:#e63b4a;--good:#10b981;--bad:#ef4444;--line:#ffe0c7;--accent-soft:#ff475722;--shadow:0 12px 32px -12px rgba(120,40,20,.35)}
+body[data-theme="accent"]{--bg:#0a0a0d;--card:#15151b;--card2:#1d1d25;--text:#ffffff;--muted:#8a8a95;--accent:#ccff00;--accent2:#b8e600;--good:#ccff00;--bad:#ff2975;--line:#242430;--accent-soft:#ccff0022;--shadow:0 12px 32px -12px rgba(0,0,0,.7)}
+body[data-theme="custom"]{--bg:var(--c-bg);--card:var(--c-card);--card2:var(--c-card);--text:var(--c-text);--muted:var(--c-muted);--accent:var(--c-accent);--accent2:var(--c-accent);--good:var(--c-good);--bad:var(--c-bad);--line:var(--c-line);--accent-soft:var(--c-accent-soft);--shadow:0 12px 32px -12px rgba(0,0,0,.55)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;touch-action:manipulation;transition:background .35s,color .35s;-webkit-font-smoothing:antialiased}
+body[data-theme="bright"]{background:linear-gradient(135deg,var(--bg2),var(--bg))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1200px 600px at 50% -10%, var(--accent-soft), transparent 60%);opacity:.7;z-index:0}
+#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;position:relative;z-index:1}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fade .25s ease}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:28px;margin-bottom:6px;letter-spacing:-.6px;font-weight:800}
+h2{font-size:21px;margin:10px 0;letter-spacing:-.4px;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.5}
+/* Кнопки */
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:17px;font-weight:700;cursor:pointer;margin-top:10px;transition:transform .12s,opacity .12s,box-shadow .2s;box-shadow:0 10px 24px -10px var(--accent)}
+.btn:active{transform:scale(.97);opacity:.92}
+.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.secondary:active{background:var(--card2)}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;display:inline-block;margin:4px 4px 0 0;border-radius:11px;box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,var(--bad),#d9534f);box-shadow:0 10px 24px -10px var(--bad)}
+.card-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);position:relative}
+.card-box > b{display:block;margin-bottom:6px;letter-spacing:-.2px;font-size:15px}
+/* ============ ГЛАВНЫЙ ЭКРАН ============ */
+.home-hero{position:relative;text-align:center;padding:8px 0 6px;flex:0 0 auto}
+.home-logo{position:relative;width:120px;height:120px;margin:0 auto;border-radius:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 20px 50px -18px var(--accent), inset 0 -8px 24px rgba(0,0,0,.15);animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.home-logo::after{content:"";position:absolute;inset:0;border-radius:32px;background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%);pointer-events:none}
+.home-title{font-size:32px;font-weight:800;letter-spacing:-.8px;margin-top:16px;line-height:1.1;background:linear-gradient(135deg,var(--accent),var(--text));-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-tagline{color:var(--muted);font-size:15px;margin-top:8px;line-height:1.5;max-width:340px;margin-left:auto;margin-right:auto}
+.home-section-label{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:700;margin:22px 0 10px 4px}
+.mode-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:18px;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);color:var(--text);cursor:pointer;margin-bottom:10px;transition:transform .12s,border-color .2s,box-shadow .2s;box-shadow:var(--shadow)}
+.mode-card:active{transform:scale(.98);border-color:var(--accent)}
+.mode-icon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,var(--accent-soft),transparent);border:1px solid var(--line)}
+.mode-icon.good{background:linear-gradient(135deg,var(--good)22,transparent);color:var(--good)}
+.mode-icon.accent{background:linear-gradient(135deg,var(--accent-soft),transparent);color:var(--accent)}
+.mode-icon.warn{background:linear-gradient(135deg,var(--bad)22,transparent);color:var(--bad)}
+.mode-text{flex:1;min-width:0}
+.mode-text b{font-size:17px;display:block;margin-bottom:3px;letter-spacing:-.2px}
+.mode-text span{color:var(--muted);font-size:13px;line-height:1.4}
+.mode-arrow{flex:0 0 auto;color:var(--muted);font-size:18px;transition:transform .15s}
+.mode-card:active .mode-arrow{transform:translateX(3px)}
+.home-footer{margin-top:auto;padding-top:18px;flex:0 0 auto}
+.home-footer .btn.secondary{background:var(--card);border:1px solid var(--line)}
+/* ============ ОБЩИЕ ЭЛЕМЕНТЫ ЭКРАНОВ ============ */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;position:relative;z-index:10}
+.topbar .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:18px;cursor:pointer;transition:transform .1s,background .15s,border-color .15s;position:relative;z-index:10}
+.icon-btn:active{transform:scale(.94);background:var(--card2);border-color:var(--accent)}
+/* Чипы */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:10px 15px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:15px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px var(--accent)}
+/* Поля */
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type="text"],input[type="number"]{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;min-width:0;transition:border-color .15s,box-shadow .15s}
+input[type="text"]:focus,input[type="number"]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+/* Команды */
+.team-item{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:8px;font-size:16px;box-shadow:0 6px 16px -12px rgba(0,0,0,.5);transition:border-color .15s}
+.team-item:hover{border-color:var(--accent)}
+.team-item button{background:none;border:none;color:var(--bad);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .15s}
+.team-item button:active{background:var(--accent-soft)}
+/* ============ НАСТРОЙКИ ============ */
+#scr-settings .card-box{
+  padding:18px 18px 16px;
+  overflow:visible;
+  position:relative;
+}
+#scr-settings .card-box::before{
+  content:"";
+  position:absolute;
+  left:0; top:14px; bottom:14px;
+  width:3px;
+  background:linear-gradient(180deg,var(--accent),transparent);
+  opacity:.7;
+  border-radius:3px;
+}
+#scr-settings .card-box > b{
+  font-size:15px;
+  letter-spacing:-.1px;
+  display:block;
+  margin-bottom:10px;
+}
+#scr-settings .chips{
+  margin:10px 0 4px;
+}
+#scr-settings .chip{
+  padding:11px 16px;
+  font-size:15px;
+}
+#scr-settings .sub{
+  margin:8px 0 0;
+  line-height:1.5;
+}
+#scr-settings .row{
+  margin-top:10px;
+  gap:10px;
+}
+#scr-settings input[type="number"],
+#scr-settings input[type="text"]{
+  padding:15px 16px;
+  font-size:16px;
+}
+#scr-settings .btn{
+  margin-top:14px;
+}
+#scr-settings .card-box{ margin-bottom:14px; }
+/* ============ ИГРА ============ */
+#scr-game{padding:14px;overflow:hidden}
+.game-wrap{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;isolation:isolate}
+.game-score{font-size:15px;color:var(--muted);margin-bottom:8px;text-align:center;flex:0 0 auto;font-weight:600;position:relative;z-index:10}
+.timerbar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25);position:relative;z-index:10}
+.timerbar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:100%;transition:width .25s linear;border-radius:8px}
+.timerbar.low>div{background:linear-gradient(90deg,var(--bad),#d9534f)}
+.timeup-banner{background:linear-gradient(135deg,var(--bad),#d9534f);color:#fff;text-align:center;padding:11px;border-radius:14px;font-weight:700;margin-bottom:10px;animation:pulse 1s infinite;flex:0 0 auto;box-shadow:0 10px 24px -10px var(--bad);position:relative;z-index:10}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.85;transform:scale(1.01)}}
+.word-card{flex:1;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px;user-select:none;position:relative;overflow:hidden;min-height:0;box-shadow:0 20px 50px -18px rgba(0,0,0,.55);will-change:transform,box-shadow;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s,opacity .25s;z-index:1}
+.word-card.dragging{transition:none}
+.word-card.paused{filter:blur(10px);pointer-events:none}
+.word-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 200px at 50% 0%, var(--accent-soft), transparent 70%);opacity:.6;transition:opacity .2s,background .2s}
+.word-card.swipe-good{border-color:var(--good);box-shadow:0 20px 50px -18px rgba(0,0,0,.55), 0 0 0 3px var(--good), 0 0 40px -6px var(--good)}
+.word-card.swipe-good::after{background:radial-gradient(600px 260px at 50% 100%, var(--good)33, transparent 70%);opacity:1}
+.word-card.swipe-bad{border-color:var(--bad);box-shadow:0 20px 50px -18px rgba(0,0,0,.55), 0 0 0 3px var(--bad), 0 0 40px -6px var(--bad)}
+.word-card.swipe-bad::after{background:radial-gradient(600px 260px at 50% 0%, var(--bad)33, transparent 70%);opacity:1}
+.word-card.fly-out-up{transform:translateY(-130%) rotate(-4deg) scale(.96);opacity:0;transition:transform .34s cubic-bezier(.4,0,.6,1),opacity .3s ease}
+.word-card.fly-out-down{transform:translateY(130%) rotate(4deg) scale(.96);opacity:0;transition:transform .34s cubic-bezier(.4,0,.6,1),opacity .3s ease}
+.word-arrow{font-size:26px;font-weight:800;text-align:center;line-height:1.1;flex:0 0 auto;transition:opacity .15s,transform .2s;position:relative;z-index:1}
+.word-arrow small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
+.arrow-up{color:var(--good)}.arrow-down{color:var(--bad)}
+.word-card.swipe-good .arrow-up{transform:scale(1.15)}
+.word-card.swipe-bad .arrow-down{transform:scale(1.15)}
+.word-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;width:100%;overflow:hidden;position:relative;z-index:1}
+.word-text{font-size:clamp(24px,7vw,44px);font-weight:800;text-align:center;word-break:break-word;letter-spacing:-.6px;line-height:1.1;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.word-cat{font-size:12px;color:var(--muted);margin-top:8px;text-transform:uppercase;letter-spacing:1.4px;flex:0 0 auto;font-weight:700}
+.swipe-btns{display:flex;gap:10px;margin-top:14px;flex:0 0 auto;position:relative;z-index:10}
+.swipe-btns .btn{margin-top:0;border-radius:16px}
+.btn-good{background:linear-gradient(135deg,var(--good),#22b07a);box-shadow:0 10px 24px -10px var(--good)}
+.btn-bad{background:linear-gradient(135deg,var(--bad),#d9534f);box-shadow:0 10px 24px -10px var(--bad)}
+.pause-overlay{position:absolute;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:20;border-radius:26px;backdrop-filter:blur(6px);padding:20px;text-align:center}
+.pause-overlay.show{display:flex}
+/* ============ РЕЗУЛЬТАТЫ ============ */
+#scr-results{padding-bottom:90px}
+.results-head{display:flex;gap:10px;margin-bottom:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;flex:0 0 auto}
+.results-team{flex:0 0 auto;min-width:120px;max-width:170px;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center;transition:border-color .2s,box-shadow .2s,transform .15s;box-shadow:0 8px 20px -14px rgba(0,0,0,.6)}
+.results-team.current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),0 10px 24px -14px var(--accent);transform:translateY(-1px)}
+.results-team b{display:block;font-size:14px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.results-team .sc{font-size:22px;font-weight:800;color:var(--accent);line-height:1}
+.results-team .rd{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.word-table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid var(--line);background:var(--card);max-height:55vh;box-shadow:var(--shadow)}
+table.word-table{width:100%;border-collapse:collapse;font-size:14px}
+table.word-table th,table.word-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+table.word-table th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px;background:var(--bg);position:sticky;top:0;z-index:2}
+table.word-table td.ok{color:var(--good);font-weight:800}
+table.word-table td.no{color:var(--bad);font-weight:800}
+table.word-table tr:last-child td{border-bottom:none}
+.results-footer{position:sticky;bottom:0;left:0;right:0;padding:12px 0 0;background:linear-gradient(to top,var(--bg) 70%,transparent);margin-top:12px;z-index:5}
+#scr-results .results-footer{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
+/* ============ ФИНАЛ ============ */
+table.final-table{width:100%;border-collapse:collapse;font-size:15px}
+table.final-table td,table.final-table th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.final-table th{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+.word-hist{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.word-hist:last-child{border-bottom:none}
+.ok{color:var(--good);font-weight:800}.no{color:var(--bad);font-weight:800}
+.final-hero{font-size:64px;line-height:1;margin-bottom:8px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+/* ============ МОДАЛКИ ============ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(6px)}
+.modal-bg.show{display:flex}
+.modal{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.modal h2{margin-top:0}
+.rules li{margin:9px 0 9px 18px;font-size:15px;line-height:1.5}
+.hidden{display:none!important}
+.role-hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.ctrl-preview{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
+/* Скроллбар */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+/* Мобильная адаптация */
+@media (max-width:380px){
+  .home-logo{width:100px;height:100px;font-size:54px;border-radius:28px}
+  .home-title{font-size:28px}
+  .word-text{font-size:clamp(22px,6.5vw,38px)}
+}
+</style>
+</head>
+<body data-theme="dark">
+<div id="app">
+
+  <!-- ГЛАВНАЯ -->
+  <div class="screen active" id="scr-home">
+    <div class="home-hero">
+      <div class="home-logo">🐊</div>
+      <div class="home-title">Крокодил</div>
+      <div class="home-tagline">Игра для компании: один объясняет — другой угадывает. Телефон всегда в руках объясняющего.</div>
+    </div>
+
+    <div class="home-section-label">Режимы игры</div>
+    <button class="mode-card" onclick="startSetup()">
+      <div class="mode-icon accent">📱</div>
+      <div class="mode-text"><b>На одном телефоне</b><span>Классическая игра: команды передают телефон по очереди</span></div>
+      <div class="mode-arrow">→</div>
+    </button>
+    <button class="mode-card" onclick="playOfflineInfo()">
+      <div class="mode-icon good">✈️</div>
+      <div class="mode-text"><b>Офлайн-режим</b><span>Игра полностью работает без интернета — хоть в самолёте</span></div>
+      <div class="mode-arrow">→</div>
+    </button>
+    <button class="mode-card" onclick="stubMulti()">
+      <div class="mode-icon warn">🌐</div>
+      <div class="mode-text"><b>Мультиплеер</b><span>Каждый на своём устройстве — скоро</span></div>
+      <div class="mode-arrow">→</div>
+    </button>
+
+    <div class="home-footer">
+      <button class="btn secondary" onclick="openRules()">📖 Правила игры</button>
+    </div>
+  </div>
+
+  <!-- КОМАНДЫ -->
+  <div class="screen" id="scr-teams">
+    <div class="topbar"><button class="icon-btn" onclick="goHome()">←</button><h2 style="margin:0">Команды</h2></div>
+    <p class="sub">Нужно минимум 2 команды. Название можно ввести вручную или выбрать из идей.</p>
+    <div class="row">
+      <input type="text" id="teamName" maxlength="24" placeholder="Название команды">
+      <button class="btn" style="width:auto;margin:0;padding:14px 20px" onclick="addTeam()">＋</button>
+    </div>
+    <div class="chips" id="teamIdeas"></div>
+    <div id="teamList" style="margin-top:10px"></div>
+    <button class="btn" id="toSettingsBtn" onclick="toSettings()" disabled>Далее: настройки</button>
+  </div>
+
+  <!-- НАСТРОЙКИ -->
+  <div class="screen" id="scr-settings">
+    <div class="topbar"><button class="icon-btn" onclick="showScreen('scr-teams')">←</button><h2 style="margin:0">Настройки</h2></div>
+
+    <div class="card-box"><b>Сложность слов</b>
+      <div class="chips" id="diffChips">
+        <div class="chip" data-d="1">Лёгкая</div>
+        <div class="chip" data-d="2">Средняя</div>
+        <div class="chip" data-d="3">Сложная</div>
+        <div class="chip" data-d="mixed">Быстрая (смешанная)</div>
+      </div>
+      <div class="sub" style="margin:4px 0 0">Лёгкая — частые слова. Средняя — редкие, надо подумать. Сложная — самые трудные. Режимы изолированы друг от друга.</div>
+    </div>
+
+    <div class="card-box"><b>Темы слов</b> <span class="sub" style="display:inline">(можно несколько)</span>
+      <div class="chips" id="catChips"></div>
+    </div>
+
+    <div class="card-box"><b>Тема 18+</b> <span class="sub" style="display:inline">(отдельно)</span>
+      <div class="chips"><div class="chip" id="adultChip" onclick="toggleAdult()">🔞 Выключено</div></div>
+      <div class="sub" style="margin:6px 0 0">Только лёгкие и средние слова без откровенного содержания.</div>
+    </div>
+
+    <div class="card-box"><b>Таймер на ход</b>
+      <div class="chips" id="timeChips">
+        <div class="chip" data-t="60">60 сек</div>
+        <div class="chip" data-t="90">90 сек</div>
+        <div class="chip" data-t="120">120 сек</div>
+      </div>
+    </div>
+
+    <div class="card-box"><b>Победа: очков для выигрыша</b> <span class="sub" style="display:inline">(10–200)</span>
+      <div class="row" style="margin-top:8px"><input type="number" id="targetInput" min="10" max="200" step="5"></div>
+      <div class="sub" style="margin:6px 0 0">Угадал слово: +1 балл. Пропустил или не угадал: −1 балл.</div>
+    </div>
+
+    <div class="card-box"><b>Управление ответами</b>
+      <div class="chips" id="ctrlChips">
+        <div class="chip" data-c="swipe">👆 Свайп</div>
+        <div class="chip" data-c="buttons">🔘 Кнопки</div>
+        <div class="chip" data-c="mixed">👆🔘 Смешанный</div>
+      </div>
+      <div class="ctrl-preview" id="ctrlPreview"></div>
+    </div>
+
+    <div class="card-box"><b>Оформление</b>
+      <div class="chips" id="themeChips">
+        <div class="chip" data-th="dark">🌙 Тёмная</div>
+        <div class="chip" data-th="light">☀️ Светлая</div>
+        <div class="chip" data-th="bright">🌈 Яркая</div>
+        <div class="chip" data-th="accent">⚡ Акцентная</div>
+        <div class="chip" data-th="custom">🎲 Случайная палитра</div>
+      </div>
+      <div id="customPanel" class="hidden">
+        <div class="sub" style="margin:6px 0 0">Палитра генерируется случайно и разводит оттенки, чтобы цвета не сливались.</div>
+        <div class="chips" style="margin-top:8px">
+          <div class="chip" onclick="randomCustomColors()">🎲 Другая палитра</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-box"><b>Звуки</b>
+      <div class="chips"><div class="chip" id="soundChip" onclick="toggleSound()">🔊 Включены</div></div>
+    </div>
+
+    <button class="btn" onclick="beginGame()">Сохранить и начать</button>
+  </div>
+
+  <!-- ПАМЯТКА ПЕРЕД ХОДОМ -->
+  <div class="screen" id="scr-memo">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <div class="card-box" style="text-align:center;padding:28px">
+        <div style="font-size:48px;line-height:1;filter:drop-shadow(0 8px 20px rgba(0,0,0,.35))">🐊</div>
+        <h2 id="memoTeam" style="margin-top:8px"></h2>
+        <p class="sub">Передайте телефон <b>объясняющему</b>.<br>Угадывающий смотрит на объясняющего, а не на экран.</p>
+        <ul class="rules" style="text-align:left;font-size:14px;color:var(--muted)">
+          <li>⬆️ Свайп вверх — угадали (+1)</li>
+          <li>⬇️ Свайп вниз — пропуск (−1)</li>
+          <li>Говорить слово на экране нельзя</li>
+          <li>Когда время выйдет — отметьте последнее слово, потом откроются результаты</li>
+        </ul>
+        <button class="btn" onclick="startTurn()">Начать ход</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИГРА -->
+  <div class="screen" id="scr-game">
+    <div class="game-wrap">
+      <div class="topbar">
+        <div style="font-weight:700" id="gameTeam"></div>
+        <div class="spacer"></div>
+        <div style="font-weight:800;font-size:18px" id="timerText">60</div>
+        <button class="icon-btn" onclick="togglePause()" title="Пауза">⏸</button>
+        <button class="icon-btn" onclick="undoLast()" title="Отменить">↶</button>
+        <button class="btn small secondary" onclick="finishTurnAsk()" style="margin:0">Завершить</button>
+      </div>
+      <div class="role-hint" style="text-align:center;margin-bottom:8px;position:relative;z-index:10">🗣 Объясняющий держит телефон · 👂 Угадывающий смотрит на него</div>
+      <div class="timerbar" id="timerBar"><div></div></div>
+      <div class="timeup-banner hidden" id="timeupBanner">⏰ Время вышло — отметьте последнее слово!</div>
+      <div class="game-score" id="turnScore">Очки за ход: 0</div>
+      <div class="word-card" id="wordCard">
+        <div class="word-arrow arrow-up">▲<small id="hintUp">УГАДАЛ · свайп вверх</small></div>
+        <div class="word-center"><div class="word-text" id="wordText">…</div><div class="word-cat" id="wordCat"></div></div>
+        <div class="word-arrow arrow-down">▼<small id="hintDown">ПРОПУСТИТЬ · свайп вниз</small></div>
+        <div class="pause-overlay" id="pauseOverlay" onclick="togglePause()">
+          <div style="color:#fff;font-size:22px;font-weight:800;text-align:center">⏸ Пауза<br><small style="font-size:14px;font-weight:600;opacity:.85">Нажмите, чтобы продолжить</small></div>
+        </div>
+      </div>
+      <div class="swipe-btns" id="swipeBtns">
+        <button class="btn btn-bad" onclick="resolveWord(false)">▼ Пропустил</button>
+        <button class="btn btn-good" onclick="resolveWord(true)">▲ Угадал</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТЫ РАУНДА -->
+  <div class="screen" id="scr-results">
+    <h2>Результаты хода</h2>
+    <div class="results-head" id="resultsHead"></div>
+    <div class="card-box" style="padding:0;overflow:hidden">
+      <div class="word-table-wrap"><table class="word-table" id="wordTable"></table></div>
+    </div>
+    <div class="results-footer">
+      <button class="btn" id="nextTurnBtn" onclick="nextTurn()">Начать следующий ход →</button>
+    </div>
+  </div>
+
+  <!-- ФИНАЛ -->
+  <div class="screen" id="scr-final">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="final-hero">🏆</div>
+      <h2 id="winnerText"></h2>
+      <div class="card-box" style="text-align:left"><table class="final-table" id="finalTable"></table></div>
+      <div class="card-box" style="text-align:left"><b>Слова по командам</b><div id="finalHist" style="margin-top:6px"></div></div>
+      <button class="btn" onclick="newGame()">Новая игра</button>
+      <button class="btn secondary" onclick="goHome()">На главную</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- МОДАЛКИ -->
+<div class="modal-bg" id="rulesModal"><div class="modal">
+  <h2>📖 Правила игры</h2>
+  <ul class="rules">
+    <li>Играют 2 и более команд. Порядок ходов случайный и не меняется до конца игры.</li>
+    <li>Телефон держит <b>объясняющий</b>, угадывающий смотрит на него.</li>
+    <li>Нельзя называть слово с экрана и слова с тем же корнем.</li>
+    <li><b>⬆️ Свайп вверх</b> — угадали: <b>+1</b> балл. <b>⬇️ Свайп вниз</b> — пропуск: <b>−1</b> балл.</li>
+    <li>Если время вышло на последнем слове — сначала отметьте его, и только потом откроются результаты.</li>
+    <li>Побеждает команда, которая первой наберёт выбранное количество очков (10–200).</li>
+    <li>Кнопка ⏸ ставит ход на паузу, ↶ отменяет последнее решение.</li>
+  </ul>
+  <button class="btn" onclick="closeRules()">Понятно!</button>
+</div></div>
+
+<div class="modal-bg" id="offlineModal"><div class="modal">
+  <h2>✈️ Офлайн-режим</h2>
+  <p style="font-size:15px;line-height:1.5;margin:8px 0">Вся игра — словарь, звуки, настройки — хранится прямо в приложении и работает полностью без интернета. Можно играть в самолёте, на даче и в метро.</p>
+  <button class="btn" onclick="closeOffline();startSetup()">Играть офлайн</button>
+  <button class="btn secondary" onclick="closeOffline()">Закрыть</button>
+</div></div>
+
+<div class="modal-bg" id="multiModal"><div class="modal">
+  <h2>🌐 Мультиплеер</h2>
+  <p style="font-size:15px;line-height:1.5;margin:8px 0">Режим, где каждый играет на своём телефоне, пока в разработке. Сейчас доступна игра на одном устройстве и полный офлайн-режим.</p>
+  <button class="btn" onclick="closeModal('multiModal')">Понятно</button>
+</div></div>
+
+<script>
+(function(){
+  try { localStorage.setItem("__t__","1"); localStorage.removeItem("__t__"); }
+  catch(e){
+    const mem = {};
+    try { Object.defineProperty(window, "localStorage", { value: {
+      getItem: k => k in mem ? mem[k] : null,
+      setItem: (k,v) => { mem[k] = String(v); },
+      removeItem: k => { delete mem[k]; },
+      clear: () => { for(const k in mem) delete mem[k]; }
+    }, configurable: true }); } catch(_){}
+  }
+})();
+/* ============================================================
+   СЛОВАРЬ. Формат: ["слово", "категория", сложность 1-3, adult]
+   ============================================================ */
+const WORDS = [
+/* ---------- ПЕРСОНАЖИ ---------- */
+["Шрек","characters",1],["Бэтмен","characters",1],["Человек-паук","characters",1],["Микки Маус","characters",1],["Гарри Поттер","characters",1],["Халк","characters",1],["Супермен","characters",1],["Марио","characters",1],
+["Джек Воробей","characters",2],["Дональд Дак","characters",2],["Люк Скайуокер","characters",2],["Чубакка","characters",2],["Голлум","characters",2],["Хагрид","characters",2],["Драко Малфой","characters",2],["Эльза","characters",2],["Хан Соло","characters",2],["Винни-Пух","characters",2],["Карлсон","characters",2],
+["Дарт Вейдер","characters",3],["Танос","characters",3],["Ганнибал Лектер","characters",3],["Нео","characters",3],["Морфеус","characters",3],["Терминатор","characters",3],["Сара Коннор","characters",3],["Рик Граймс","characters",3],["Уолтер Уайт","characters",3],["Джесси Пинкман","characters",3],["Шерлок Холмс","characters",3],["Томас Шелби","characters",3],["Рэмбо","characters",3],["Индиана Джонс","characters",3],["Малефисента","characters",3],["Круэлла де Виль","characters",3],["Джон Уик","characters",3],["Пеннивайз","characters",3],["Тайлер Дёрден","characters",3],["Вито Корлеоне","characters",3],["Йода","characters",3],["Гринч","characters",3],["Питер Пэн","characters",3],["Капитан Америка","characters",3],["Тор","characters",3],["Грут","characters",3],["Дэдпул","characters",3],
+/* ---------- ИГРЫ ---------- */
+["Тетрис","games",1],["Сапёр","games",1],["Соник","games",1],["Супер Марио","games",1],["Змейка","games",1],["Майнкрафт","games",1],["FIFA","games",1],["Мортал Комбат","games",1],["Танчики","games",1],["Pac-Man","games",1],
+["Сталкер","games",2],["Ведьмак","games",2],["GTA","games",2],["Doom","games",2],["Counter-Strike","games",2],["Dota 2","games",2],["World of Tanks","games",2],["Angry Birds","games",2],["Portal","games",2],["Half-Life","games",2],["Call of Duty","games",2],["Tetris 99","games",2],["Need for Speed","games",2],["Assassin's Creed","games",2],
+["Cyberpunk 2077","games",3],["The Last of Us","games",3],["God of War","games",3],["Red Dead Redemption","games",3],["Dark Souls","games",3],["Elden Ring","games",3],["Hollow Knight","games",3],["Disco Elysium","games",3],["Baldur's Gate 3","games",3],["Mass Effect","games",3],["Metal Gear Solid","games",3],["Silent Hill","games",3],["Resident Evil","games",3],["Diablo","games",3],["StarCraft","games",3],["Warcraft","games",3],["Heroes of Might and Magic","games",3],["Atomic Heart","games",3],["Sekiro","games",3],["Fallout","games",3],["The Elder Scrolls","games",3],["BioShock","games",3],
+/* ---------- КИНО ---------- */
+["Титаник","cinema",1],["Матрица","cinema",1],["Голодные игры","cinema",1],["Терминатор 2","cinema",1],["Бриллиантовая рука","cinema",1],["Иван Васильевич меняет профессию","cinema",1],["Мимино","cinema",1],["Кавказская пленница","cinema",1],["Ну, погоди!","cinema",1],["Трое из Простоквашино","cinema",1],
+["Гарри Поттер и узник Азкабана","cinema",2],["Форрест Гамп","cinema",2],["Начало","cinema",2],["Интерстеллар","cinema",2],["Гарри Поттер и Тайная комната","cinema",2],["Властелин колец: Братство кольца","cinema",2],["Пираты Карибского моря","cinema",2],["Пятый элемент","cinema",2],["Леон","cinema",2],["Бойцовский клуб","cinema",2],["Семь","cinema",2],["Зелёная миля","cinema",2],["Побег из Шоушенка","cinema",2],["Хатико","cinema",2],["1+1","cinema",2],["Криминальное чтиво","cinema",2],["Большой куш","cinema",2],["Джанго освобождённый","cinema",2],["Гарри Поттер и философский камень","cinema",2],
+["Крёстный отец","cinema",3],["Список Шиндлера","cinema",3],["Паразиты","cinema",3],["Джокер","cinema",3],["Отступники","cinema",3],["Однажды в Голливуде","cinema",3],["Выживший","cinema",3],["Таксист","cinema",3],["Сияние","cinema",3],["Челюсти","cinema",3],["Атака титанов","cinema",3],["Наруто","cinema",3],["Тетрадь смерти","cinema",3],["Унесённые призраками","cinema",3],["Ходячий замок","cinema",3],["Твоё имя","cinema",3],["Стальной алхимик","cinema",3],["Клинок, рассекающий демонов","cinema",3],["Во все тяжкие","cinema",3],["Игра престолов","cinema",3],["Уэнсдэй","cinema",3],["Острые козырьки","cinema",3],["Декстер","cinema",3],["Доктор Хаус","cinema",3],["Берсерк","cinema",3],["Реквием по мечте","cinema",3],["Общество мёртвых поэтов","cinema",3],
+/* ---------- ЖИВОТНЫЕ ---------- */
+["Собака","animals",1],["Кошка","animals",1],["Слон","animals",1],["Жираф","animals",1],["Пингвин","animals",1],["Обезьяна","animals",1],["Змея","animals",1],["Крокодил","animals",1],["Лошадь","animals",1],["Корова","animals",1],
+["Капибара","animals",2],["Ехидна","animals",2],["Броненосец","animals",2],["Ленивец","animals",2],["Тапир","animals",2],["Панда","animals",2],["Лемур","animals",2],["Тюлень","animals",2],["Морж","animals",2],["Носорог","animals",2],["Бегемот","animals",2],["Коала","animals",2],
+["Орангутан","animals",3],["Гепард","animals",3],["Каракал","animals",3],["Сервал","animals",3],["Оцелот","animals",3],["Тасманийский дьявол","animals",3],["Утконос","animals",3],["Колибри","animals",3],["Касуар","animals",3],["Вомбат","animals",3],["Ягуар","animals",3],["Горилла","animals",3],["Шакал","animals",3],["Гиена","animals",3],["Сурикат","animals",3],["Мангуст","animals",3],["Рысь","animals",3],["Пума","animals",3],["Тигр","animals",3],["Ишак","animals",3],
+/* ---------- ПРОФЕССИИ ---------- */
+["Врач","professions",1],["Учитель","professions",1],["Повар","professions",1],["Полицейский","professions",1],["Пожарный","professions",1],["Строитель","professions",1],["Водитель","professions",1],["Парикмахер","professions",1],["Продавец","professions",1],["Фермер","professions",1],
+["Хирург","professions",2],["Архитектор","professions",2],["Журналист","professions",2],["Фармацевт","professions",2],["Электрик","professions",2],["Сантехник","professions",2],["Бухгалтер","professions",2],["Маркетолог","professions",2],["Дизайнер","professions",2],["Программист","professions",2],["Юрист","professions",2],["Стоматолог","professions",2],["Ветеринар","professions",2],
+["Нотариус","professions",3],["Аудитор","professions",3],["Криптограф","professions",3],["Дендролог","professions",3],["Океанолог","professions",3],["Архивариус","professions",3],["Сомелье","professions",3],["Парфюмер","professions",3],["Геммолог","professions",3],["Иконописец","professions",3],["Звукорежиссёр","professions",3],["Хореограф","professions",3],["Сценарист","professions",3],["Каскадёр","professions",3],["Реставратор","professions",3],["Экскурсовод","professions",3],["Кризис-менеджер","professions",3],["Лоббист","professions",3],["Актуарий","professions",3],["Флорист","professions",3],
+/* ---------- СПОРТ ---------- */
+["Футбол","sport",1],["Баскетбол","sport",1],["Волейбол","sport",1],["Теннис","sport",1],["Плавание","sport",1],["Бег","sport",1],["Шахматы","sport",1],["Бокс","sport",1],["Хоккей","sport",1],["Гимнастика","sport",1],
+["Бадминтон","sport",2],["Настольный теннис","sport",2],["Гандбол","sport",2],["Кёрлинг","sport",2],["Биатлон","sport",2],["Сноуборд","sport",2],["Фигурное катание","sport",2],["Академическая гребля","sport",2],["Фехтование","sport",2],["Дзюдо","sport",2],["Карате","sport",2],["Вольная борьба","sport",2],
+["Регби","sport",3],["Крикет","sport",3],["Бейсбол","sport",3],["Лакросс","sport",3],["Водное поло","sport",3],["Гольф","sport",3],["Сквош","sport",3],["Падел","sport",3],["Триатлон","sport",3],["Тяжёлая атлетика","sport",3],["Пауэрлифтинг","sport",3],["Армрестлинг","sport",3],["Бобслей","sport",3],["Скелетон","sport",3],["Хоккей на траве","sport",3],["Поло","sport",3],["Фристайл","sport",3],["Мотокросс","sport",3],["Серфинг","sport",3],["Дартс","sport",3],
+/* ---------- ЕДА ---------- */
+["Борщ","food",1],["Пицца","food",1],["Суши","food",1],["Шаурма","food",1],["Пельмени","food",1],["Блины","food",1],["Оливье","food",1],["Чай","food",1],["Кофе","food",1],["Мороженое","food",1],
+["Хачапури","food",2],["Хинкали","food",2],["Плов","food",2],["Лагман","food",2],["Манты","food",2],["Солянка","food",2],["Стейк","food",2],["Карбонара","food",2],["Чизкейк","food",2],["Тирамису","food",2],["Круассан","food",2],["Мохито","food",2],["Окрошка","food",2],["Гуляш","food",2],
+["Фуа-гра","food",3],["Эскарго","food",3],["Рамен","food",3],["Том ям","food",3],["Паэлья","food",3],["Гаспачо","food",3],["Рататуй","food",3],["Тартар","food",3],["Бефстроганов","food",3],["Макарон","food",3],["Крем-брюле","food",3],["Панна-котта","food",3],["Мисо-суп","food",3],["Бибимбап","food",3],["Фондю","food",3],["Раклет","food",3],["Поке","food",3],["Фаляфель","food",3],["Хумус","food",3],["Гаспачо андалузский","food",3],
+/* ---------- СТРАНЫ И ГОРОДА ---------- */
+["Россия","travel",1],["Москва","travel",1],["Париж","travel",1],["Лондон","travel",1],["Египет","travel",1],["Турция","travel",1],["США","travel",1],["Токио","travel",1],["Италия","travel",1],["Берлин","travel",1],
+["Исландия","travel",2],["Норвегия","travel",2],["Швейцария","travel",2],["Австрия","travel",2],["Португалия","travel",2],["Чехия","travel",2],["Прага","travel",2],["Барселона","travel",2],["Венеция","travel",2],["Амстердам","travel",2],["Сидней","travel",2],["Рио-де-Жанейро","travel",2],["Стамбул","travel",2],["Дубай","travel",2],
+["Лихтенштейн","travel",3],["Андорра","travel",3],["Сан-Марино","travel",3],["Монако","travel",3],["Люксембург","travel",3],["Словения","travel",3],["Эстония","travel",3],["Тбилиси","travel",3],["Ереван","travel",3],["Бишкек","travel",3],["Астана","travel",3],["Улан-Батор","travel",3],["Веллингтон","travel",3],["Гонконг","travel",3],["Сингапур","travel",3],["Мальта","travel",3],["Кипр","travel",3],["Монтевидео","travel",3],["Танжер","travel",3],["Ватикан","travel",3],
+/* ---------- МУЗЫКА ---------- */
+["Гитара","music",1],["Барабаны","music",1],["Пианино","music",1],["Скрипка","music",1],["Флейта","music",1],["Труба","music",1],["Аккордеон","music",1],["Балалайка","music",1],["Микрофон","music",1],["Наушники","music",1],
+["Саксофон","music",2],["Виолончель","music",2],["Контрабас","music",2],["Арфа","music",2],["Баян","music",2],["Домра","music",2],["Укулеле","music",2],["Синтезатор","music",2],["Диджей","music",2],["Рэп","music",2],["Рок-группа","music",2],["Хор","music",2],["Припев","music",2],["Куплет","music",2],
+["Гобой","music",3],["Кларнет","music",3],["Фагот","music",3],["Валторна","music",3],["Тромбон","music",3],["Туба","music",3],["Цимбалы","music",3],["Ксилофон","music",3],["Маримба","music",3],["Аранжировка","music",3],["Импровизация","music",3],["Кавер-версия","music",3],["Ремикс","music",3],["Лейтмотив","music",3],["Фуга","music",3],["Соната","music",3],["Симфония","music",3],["Вибрафон","music",3],["Опера","music",3],["Балет","music",3],
+/* ---------- ПОНЯТИЯ ---------- */
+["Любовь","abstract",1],["Дружба","abstract",1],["Счастье","abstract",1],["Мечта","abstract",1],["Страх","abstract",1],["Радость","abstract",1],["Гнев","abstract",1],["Удивление","abstract",1],["Весна","abstract",1],["Утро","abstract",1],
+["Ностальгия","abstract",2],["Ревность","abstract",2],["Зависть","abstract",2],["Гордость","abstract",2],["Стыд","abstract",2],["Вина","abstract",2],["Надежда","abstract",2],["Тревога","abstract",2],["Эйфория","abstract",2],["Меланхолия","abstract",2],["Интуиция","abstract",2],["Совесть","abstract",2],["Терпение","abstract",2],
+["Экзистенциализм","abstract",3],["Энтропия","abstract",3],["Синестезия","abstract",3],["Дежавю","abstract",3],["Эмпатия","abstract",3],["Альтруизм","abstract",3],["Гедонизм","abstract",3],["Стоицизм","abstract",3],["Детерминизм","abstract",3],["Парадокс","abstract",3],["Метафора","abstract",3],["Аллегория","abstract",3],["Ирония","abstract",3],["Сарказм","abstract",3],["Фарс","abstract",3],["Абсурд","abstract",3],["Мизантропия","abstract",3],["Апатия","abstract",3],["Сублимация","abstract",3],["Катарсис","abstract",3],
+/* ---------- 18+ (18plus) ---------- */
+/* лёгкие (нейтральные + откровенные) */
+["Поцелуй","18plus",1,1],["Свидание","18plus",1,1],["Свадьба","18plus",1,1],["Букет","18plus",1,1],["Застолье","18plus",1,1],["Флирт","18plus",1,1],["Комплимент","18plus",1,1],["Свеча","18plus",1,1],["Стриптиз","18plus",1,1],["Эротика","18plus",1,1],["Секс","18plus",1,1],["Прелюдия","18plus",1,1],["Оргазм","18plus",1,1],["Ласка","18plus",1,1],["Соблазнение","18plus",1,1],
+/* средние (откровенные) */
+["Мальчишник","18plus",2,1],["Девичник","18plus",2,1],["Медовый месяц","18plus",2,1],["Казино","18plus",2,1],["Покер","18plus",2,1],["Блеф","18plus",2,1],["Бильярд","18plus",2,1],["Караоке","18plus",2,1],["Коктейль","18plus",2,1],["Похмелье","18plus",2,1],["Сигара","18plus",2,1],["Стрип-клуб","18plus",2,1],["Эротический массаж","18plus",2,1],["Ролевые игры","18plus",2,1],["Наручники","18plus",2,1],["Плеть","18plus",2,1],["Кружевное бельё","18plus",2,1],["Чулки","18plus",2,1],["Корсет","18plus",2,1],["Стринги","18plus",2,1],["Боди","18plus",2,1],["Халат","18plus",2,1],["Ночнушка","18plus",2,1],["Пеньюар","18plus",2,1],["Кимоно","18plus",2,1],
+/* сложные (откровенные) */
+["Секс-шоп","18plus",3,1],["Секс-игрушка","18plus",3,1],["Вибратор","18plus",3,1],["Фаллоимитатор","18plus",3,1],["Анальная пробка","18plus",3,1],["Смазка","18plus",3,1],["БДСМ","18plus",3,1],["Доминирование","18plus",3,1],["Подчинение","18plus",3,1],["Шибари","18plus",3,1],["Фетиш","18plus",3,1],["Вуайеризм","18plus",3,1],["Эксгибиционизм","18plus",3,1],["Свингеры","18plus",3,1],["Оргия","18plus",3,1],["Групповой секс","18plus",3,1],["Минет","18plus",3,1],["Кунилингус","18plus",3,1],["Анилингус","18plus",3,1],["Секс втроём","18plus",3,1],["Секс в машине","18plus",3,1],["Секс на природе","18plus",3,1],["Секс в душе","18plus",3,1],["Секс в бассейне","18plus",3,1],["Секс в лифте","18plus",3,1],["Секс в поезде","18plus",3,1],["Секс в самолёте","18plus",3,1],["Секс в отеле","18plus",3,1],["Секс в палатке","18plus",3,1],["Секс на пляже","18plus",3,1],["Секс в лесу","18plus",3,1],["Секс на балконе","18plus",3,1],["Секс на кухне","18plus",3,1],["Секс в ванной","18plus",3,1],["Секс в спальне","18plus",3,1],["Секс в гостиной","18plus",3,1],["Секс в кабинете","18plus",3,1],["Секс в офисе","18plus",3,1],["Секс в примерочной","18plus",3,1],["Секс в раздевалке","18plus",3,1],["Секс в сауне","18plus",3,1],["Секс в джакузи","18plus",3,1],["Секс на сеновале","18plus",3,1],["Секс в гамаке","18plus",3,1],["Секс на крыше","18plus",3,1],["Секс в подъезде","18plus",3,1],["Секс в парке","18plus",3,1],["Секс в кинотеатре","18plus",3,1],["Секс в театре","18plus",3,1],["Секс в музее","18plus",3,1]];
+
+/* ==================== ЛОГИКА ИГРЫ (v12) ==================== */
+const CAT_NAMES = {characters:"Персонажи",games:"Игры",cinema:"Кино",animals:"Животные",professions:"Профессии",sport:"Спорт",food:"Еда и напитки",travel:"Страны и города",music:"Музыка",abstract:"Понятия","18plus":"18+"};
+const REGULAR_CATS = ["characters","games","cinema","animals","professions","sport","food","travel","music","abstract"];
+const TEAM_IDEAS = ["Еноты","Пельмени","Везунчики","Мозголомы","Супермены","Хищники","Лисы","Панды","Титаны","Кексы","Огурцы","Барсаны"];
+const DEFAULT_CUSTOM = {bg:"#0f1218",card:"#1a1f2b",text:"#eef1f7",muted:"#8b93a7",accent:"#7c9cff",good:"#34d399",bad:"#f87171",line:"#2a3143"};
+
+let settings = load("krok_settings", {
+  diff:"mixed", cats:["characters","cinema"], adult:false, time:60, target:30,
+  theme:"dark", sound:true, control:"mixed", custom:{...DEFAULT_CUSTOM}
+});
+let teams = [];
+let game = null;
+let usedWords = new Set();
+let turn = null;
+
+function load(k,d){ try{const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v;}catch(e){return d;} }
+function save(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+function $(id){return document.getElementById(id);}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+function openModal(id){$(id).classList.add("show");}
+function closeModal(id){$(id).classList.remove("show");}
+function openRules(){openModal("rulesModal");}
+function closeRules(){closeModal("rulesModal"); save("krok_seen_rules",true);}
+function playOfflineInfo(){openModal("offlineModal");}
+function closeOffline(){closeModal("offlineModal");}
+function stubMulti(){openModal("multiModal");}
+function goHome(){ if(game && game.timerId) clearInterval(game.timerId); game=null; turn=null; showScreen("scr-home"); }
+
+/* ---------- Звук ---------- */
+let actx=null;
+function ensureAudio(){
+  if(!settings.sound) return null;
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    return actx;
+  }catch(e){ return null; }
+}
+function tone(freq,dur,type,gain,delay){
+  const ctx=ensureAudio(); if(!ctx) return;
+  const t0=ctx.currentTime+(delay||0);
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(gain||0.18,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t0); o.stop(t0+dur+0.05);
+}
+function sfx(kind){
+  if(kind==="good"){tone(523,0.12,"sine",0.2,0);tone(784,0.2,"sine",0.2,0.1);}
+  else if(kind==="bad"){tone(300,0.15,"sawtooth",0.12,0);tone(180,0.22,"sawtooth",0.12,0.1);}
+  else if(kind==="tick"){tone(880,0.06,"square",0.08,0);}
+  else if(kind==="end"){tone(392,0.15,"sine",0.18,0);tone(494,0.15,"sine",0.18,0.12);tone(587,0.25,"sine",0.18,0.24);}
+  else if(kind==="start"){tone(659,0.12,"sine",0.18,0);tone(880,0.18,"sine",0.18,0.1);}
+}
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* ============ ЦВЕТА ============ */
+function hexToRgb(hex){
+  const h = (hex||"").replace("#","");
+  if(h.length!==6) return {r:18,g:21,b:28};
+  return {r:parseInt(h.slice(0,2),16), g:parseInt(h.slice(2,4),16), b:parseInt(h.slice(4,6),16)};
+}
+function rgbToHex(r,g,b){
+  const c = v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0");
+  return "#"+c(r)+c(g)+c(b);
+}
+function rgbToHsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0, s=0, l=(max+min)/2;
+  if(max!==min){
+    const d=max-min;
+    s = l>0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max){
+      case r: h=(g-b)/d+(g<b?6:0); break;
+      case g: h=(b-r)/d+2; break;
+      case b: h=(r-g)/d+4; break;
+    }
+    h*=60;
+  }
+  return {h, s:s*100, l:l*100};
+}
+function hslToRgb(h,s,l){
+  h=((h%360)+360)%360; s/=100; l/=100;
+  const c=(1-Math.abs(2*l-1))*s;
+  const x=c*(1-Math.abs((h/60)%2-1));
+  const m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;b=0;} else if(h<120){r=x;g=c;b=0;}
+  else if(h<180){r=0;g=c;b=x;} else if(h<240){r=0;g=x;b=c;}
+  else if(h<300){r=x;g=0;b=c;} else {r=c;g=0;b=x;}
+  return {r:(r+m)*255, g:(g+m)*255, b:(b+m)*255};
+}
+function hexToHsl(hex){ const {r,g,b}=hexToRgb(hex); return rgbToHsl(r,g,b); }
+function hslToHex(h,s,l){ const {r,g,b}=hslToRgb(h,s,l); return rgbToHex(r,g,b); }
+function hexToSoft(hex){
+  if(!/^#[0-9a-fA-F]{6}$/.test(hex||"")) return "#7c9cff22";
+  return hex + "22";
+}
+function separateHues(colors){
+  const keys = Object.keys(colors);
+  const chromaKeys = keys.filter(k => colors[k].s > 12);
+  chromaKeys.sort((a,b)=> colors[a].h - colors[b].h);
+  const minStep = 28;
+  for(let i=0;i<chromaKeys.length;i++){
+    let cur = colors[chromaKeys[i]];
+    for(let j=0;j<i;j++){
+      let prev = colors[chromaKeys[j]];
+      let dh = Math.abs(cur.h - prev.h);
+      dh = Math.min(dh, 360-dh);
+      if(dh < minStep){
+        cur.h = (prev.h + minStep) % 360;
+      }
+    }
+  }
+  return colors;
+}
+function applyCustomColors(){
+  const c = settings.custom || DEFAULT_CUSTOM;
+  document.body.style.setProperty("--c-bg", c.bg);
+  document.body.style.setProperty("--c-card", c.card);
+  document.body.style.setProperty("--c-text", c.text);
+  document.body.style.setProperty("--c-muted", c.muted);
+  document.body.style.setProperty("--c-accent", c.accent);
+  document.body.style.setProperty("--c-good", c.good);
+  document.body.style.setProperty("--c-bad", c.bad);
+  document.body.style.setProperty("--c-line", c.line);
+  document.body.style.setProperty("--c-accent-soft", hexToSoft(c.accent));
+}
+function randomCustomColors(){
+  const base = Math.random()*360;
+  const colorsHsl = {
+    bg:    {h: base,           s: 22, l: 8},
+    card:  {h: base,           s: 20, l: 15},
+    text:  {h: base,           s: 14, l: 92},
+    muted: {h: base,           s: 12, l: 62},
+    accent:{h: (base+40)%360,  s: 78, l: 62},
+    good:  {h: (base+140)%360, s: 68, l: 56},
+    bad:   {h: (base+220)%360, s: 72, l: 56},
+    line:  {h: base,           s: 22, l: 26}
+  };
+  separateHues(colorsHsl);
+  const out = {};
+  Object.keys(colorsHsl).forEach(k=>{
+    out[k] = hslToHex(colorsHsl[k].h, colorsHsl[k].s, colorsHsl[k].l);
+  });
+  settings.custom = out;
+  settings.theme = "custom";
+  save("krok_settings", settings);
+  document.body.dataset.theme = "custom";
+  applyCustomColors();
+}
+
+/* ---------- Настройки ---------- */
+function renderSettings(){
+  document.querySelectorAll("#diffChips .chip").forEach(c=>c.classList.toggle("on", String(settings.diff)===c.dataset.d));
+  const cc=$("catChips"); cc.innerHTML="";
+  REGULAR_CATS.forEach(c=>{
+    const d=document.createElement("div");
+    d.className="chip"+(settings.cats.includes(c)?" on":"");
+    d.textContent=CAT_NAMES[c];
+    d.onclick=()=>{ const i=settings.cats.indexOf(c); if(i>=0){ if(settings.cats.length>1) settings.cats.splice(i,1); } else settings.cats.push(c); save("krok_settings",settings); renderSettings(); };
+    cc.appendChild(d);
+  });
+  $("adultChip").textContent = settings.adult ? "🔞 Включено" : "🔞 Выключено";
+  $("adultChip").classList.toggle("on", settings.adult);
+  document.querySelectorAll("#timeChips .chip").forEach(c=>c.classList.toggle("on", settings.time==c.dataset.t));
+  if(document.activeElement !== $("targetInput")) $("targetInput").value = settings.target;
+  document.querySelectorAll("#ctrlChips .chip").forEach(c=>c.classList.toggle("on", settings.control===c.dataset.c));
+  const ctrlText = settings.control==="swipe" ? "Только свайпы по карточке."
+    : settings.control==="buttons" ? "Только кнопки «Угадал» / «Пропустил»."
+    : "Свайпы и кнопки работают одновременно.";
+  $("ctrlPreview").textContent = ctrlText;
+  document.querySelectorAll("#themeChips .chip").forEach(c=>c.classList.toggle("on", settings.theme===c.dataset.th));
+  $("customPanel").classList.toggle("hidden", settings.theme!=="custom");
+  $("soundChip").textContent = settings.sound ? "🔊 Включены" : "🔇 Выключены";
+  $("soundChip").classList.toggle("on", settings.sound);
+  document.body.dataset.theme=settings.theme;
+  if(settings.theme==="custom") applyCustomColors();
+  $("swipeBtns").classList.toggle("hidden", settings.control==="swipe");
+  updateCardHints();
+}
+function updateCardHints(){
+  const isButtons = settings.control==="buttons";
+  const up = $("hintUp"), down = $("hintDown");
+  if(!up || !down) return;
+  if(isButtons){
+    up.textContent = "УГАДАЛ · нажмите кнопку";
+    down.textContent = "ПРОПУСТИТЬ · нажмите кнопку";
+  } else {
+    up.textContent = "УГАДАЛ · свайп вверх";
+    down.textContent = "ПРОПУСТИТЬ · свайп вниз";
+  }
+}
+function toggleAdult(){
+  if(!settings.adult){ if(confirm("Включить слова 18+? В них могут быть темы для взрослых.")) settings.adult=true; }
+  else settings.adult=false;
+  save("krok_settings",settings); renderSettings();
+}
+function toggleSound(){ settings.sound=!settings.sound; save("krok_settings",settings); renderSettings(); }
+document.querySelectorAll("#diffChips .chip").forEach(c=>c.onclick=()=>{settings.diff=isNaN(+c.dataset.d)?c.dataset.d:+c.dataset.d;save("krok_settings",settings);renderSettings();});
+document.querySelectorAll("#timeChips .chip").forEach(c=>c.onclick=()=>{settings.time=+c.dataset.t;save("krok_settings",settings);renderSettings();});
+document.querySelectorAll("#ctrlChips .chip").forEach(c=>c.onclick=()=>{settings.control=c.dataset.c;save("krok_settings",settings);renderSettings();});
+document.querySelectorAll("#themeChips .chip").forEach(c=>c.onclick=()=>{
+  settings.theme=c.dataset.th;
+  if(settings.theme==="custom" && !settings.custom) randomCustomColors();
+  save("krok_settings",settings);
+  renderSettings();
+});
+$("targetInput").addEventListener("input",()=>{
+  const v = parseInt($("targetInput").value,10);
+  if(!isNaN(v)){ settings.target = Math.min(200, Math.max(10, v)); save("krok_settings",settings); }
+});
+$("targetInput").addEventListener("blur",()=>{ $("targetInput").value = settings.target; });
+$("targetInput").addEventListener("change",()=>{ $("targetInput").value = settings.target; });
+
+/* ---------- Команды ---------- */
+function startSetup(){ teams=[]; usedWords=new Set(); renderTeams(); showScreen("scr-teams"); }
+function renderTeams(){
+  const tl=$("teamList"); tl.innerHTML="";
+  teams.forEach((t,i)=>{
+    const d=document.createElement("div"); d.className="team-item";
+    d.innerHTML="<span>👥 "+esc(t.name)+"</span>";
+    const b=document.createElement("button"); b.textContent="✕"; b.onclick=()=>{teams.splice(i,1);renderTeams();};
+    d.appendChild(b); tl.appendChild(d);
+  });
+  $("toSettingsBtn").disabled = teams.length<2;
+  const ti=$("teamIdeas"); ti.innerHTML="";
+  TEAM_IDEAS.forEach(n=>{
+    const c=document.createElement("div"); c.className="chip"; c.textContent=n;
+    c.onclick=()=>{$("teamName").value=n;addTeam();};
+    ti.appendChild(c);
+  });
+}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function addTeam(){
+  const v=$("teamName").value.trim();
+  if(!v) return;
+  if(teams.some(t=>t.name.toLowerCase()===v.toLowerCase())){ alert("Команда с таким названием уже есть"); return; }
+  teams.push({name:v,score:0,rounds:[],words:[]});
+  $("teamName").value=""; renderTeams();
+}
+function toSettings(){ renderSettings(); showScreen("scr-settings"); }
+
+/* ---------- Дек ---------- */
+function buildDeck(){
+  const pool = WORDS.filter(w=>{
+    const adult = !!w[3];
+    if(adult && !settings.adult) return false;
+    if(!adult && !settings.cats.includes(w[1])) return false;
+    if(settings.diff!=="mixed" && w[2]!==settings.diff) return false;
+    return true;
+  }).filter(w=>!usedWords.has(w[0]));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool;
+}
+
+/* ---------- Игра ---------- */
+function beginGame(){
+  const t=parseInt($("targetInput").value,10);
+  settings.target = Math.min(200, Math.max(10, isNaN(t)?30:t));
+  save("krok_settings",settings);
+  if(settings.cats.length===0 && !settings.adult){ alert("Выберите хотя бы одну тему"); return; }
+  if(teams.length<2){ alert("Нужно минимум 2 команды"); return; }
+  game = { order: shuffle([...teams.keys()]), orderPos: 0, deck: [], timeUp: false, timerId: null, lastTick: -1, startedAt: 0, paused:false, pausedAt:0 };
+  game.deck = buildDeck();
+  if(game.deck.length===0){ alert("По выбранным настройкам нет слов — измените темы или сложность"); return; }
+  teams.forEach(t=>{t.score=0;t.rounds=[];t.words=[];});
+  sfx("start");
+  showMemo();
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function currentTeam(){ return teams[game.order[game.orderPos]]; }
+function showMemo(){
+  const t=currentTeam();
+  $("memoTeam").textContent = "Ход команды «"+t.name+"»";
+  showScreen("scr-memo");
+}
+
+/* ---------- Ход ---------- */
+function startTurn(){
+  const t=currentTeam();
+  turn = { words:[], score:0, timeLeft:settings.time, current:null, locked:false, lastAction:null };
+  game.timeUp=false; game.paused=false;
+  if(game.deck.length===0) game.deck=buildDeck();
+  $("gameTeam").textContent="👥 "+t.name;
+  $("timeupBanner").classList.add("hidden");
+  $("turnScore").textContent="Очки за ход: 0";
+  $("pauseOverlay").classList.remove("show");
+  $("wordCard").classList.remove("paused","swipe-good","swipe-bad","fly-out-up","fly-out-down","dragging");
+  $("wordCard").style.transform = "";
+  $("wordCard").style.opacity = "";
+  updateCardHints();
+  showScreen("scr-game");
+  nextWord();
+  clearInterval(game.timerId);
+  game.lastTick=-1;
+  game.startedAt = performance.now();
+  game.timerId=setInterval(tick,100);
+  updateTimerUI();
+  sfx("start");
+}
+function tick(){
+  if(!turn || turn.locked || game.paused) return;
+  const elapsed = (performance.now() - game.startedAt)/1000;
+  turn.timeLeft = Math.max(0, settings.time - elapsed);
+  const s=Math.ceil(turn.timeLeft);
+  if(turn.timeLeft<=5.2 && s!==game.lastTick && turn.timeLeft>0){ game.lastTick=s; sfx("tick"); }
+  updateTimerUI();
+  if(turn.timeLeft<=0){
+    turn.locked=true; game.timeUp=true;
+    $("timeupBanner").classList.remove("hidden");
+    vibrate([80,60,80]); sfx("end");
+  }
+}
+function updateTimerUI(){
+  const pct = turn ? (turn.timeLeft/settings.time)*100 : 100;
+  $("timerBar").firstElementChild.style.width=pct+"%";
+  $("timerBar").classList.toggle("low", turn && turn.timeLeft<=10);
+  $("timerText").textContent = turn ? Math.ceil(turn.timeLeft) : settings.time;
+}
+function nextWord(){
+  if(game.deck.length===0){
+    game.deck=buildDeck();
+    if(game.deck.length===0){ endTurn(); return; }
+  }
+  const w=game.deck.pop();
+  usedWords.add(w[0]);
+  turn.current={w:w[0],cat:w[1],d:w[2]};
+  $("wordText").textContent=w[0];
+  $("wordCat").textContent=CAT_NAMES[w[1]]||"";
+  const c=$("wordCard");
+  c.classList.remove("swipe-good","swipe-bad","fly-out-up","fly-out-down","dragging");
+  c.style.transform = "";
+  c.style.opacity = "";
+}
+function resolveWord(ok){
+  if(!turn || !turn.current || game.paused) return;
+  turn.lastAction = {w:turn.current.w, ok};
+  turn.words.push({w:turn.current.w, ok});
+  turn.score += ok?1:-1;
+  $("turnScore").textContent="Очки за ход: "+turn.score;
+  if(ok){ sfx("good"); vibrate(50); } else { sfx("bad"); vibrate([40,40,40]); }
+  const c=$("wordCard");
+  c.classList.add(ok?"fly-out-up":"fly-out-down");
+  setTimeout(()=>{
+    turn.current=null;
+    if(game.timeUp){ endTurn(); return; }
+    nextWord();
+  }, 340);
+}
+function undoLast(){
+  if(!turn || !turn.lastAction) return;
+  const last = turn.words.pop();
+  turn.score -= last.ok ? 1 : -1;
+  $("turnScore").textContent="Очки за ход: "+turn.score;
+  turn.current = {w:last.w, cat:"", d:0};
+  $("wordText").textContent=last.w;
+  $("wordCat").textContent="";
+  turn.lastAction=null;
+  if(game.timeUp){ game.timeUp=false; turn.locked=false; $("timeupBanner").classList.add("hidden"); }
+  sfx("tick");
+  const c=$("wordCard");
+  c.classList.remove("swipe-good","swipe-bad","fly-out-up","fly-out-down","dragging");
+  c.style.transform = "";
+  c.style.opacity = "";
+}
+/* ============ Свайп с эффектом «смахивания» позади элементов ============ */
+let swipeActive = false;
+function swipeStart(y0, x0, card){
+  swipeActive = true;
+  card.classList.add("dragging");
+  card.classList.remove("swipe-good","swipe-bad");
+  card._y0 = y0; card._x0 = x0;
+  card._moved = false;
+}
+function swipeMove(y, card){
+  if(!swipeActive || card._y0 == null) return;
+  const dy = y - card._y0;
+  const max = 120;
+  const clamped = Math.max(-max, Math.min(max, dy));
+  const progress = Math.min(1, Math.abs(dy) / 120);
+  const sign = dy < 0 ? -1 : 1;
+  const rot = sign * -3 * progress;
+  card.style.transform = `translateY(${clamped*0.6}px) rotate(${rot}deg) scale(${1 + 0.01*progress})`;
+  if(dy < -25){
+    card.classList.add("swipe-good");
+    card.classList.remove("swipe-bad");
+  } else if(dy > 25){
+    card.classList.add("swipe-bad");
+    card.classList.remove("swipe-good");
+  } else {
+    card.classList.remove("swipe-good","swipe-bad");
+  }
+  if(Math.abs(dy) > 8) card._moved = true;
+}
+function swipeEnd(card){
+  if(!swipeActive) return;
+  swipeActive = false;
+  card.classList.remove("dragging");
+  const y0 = card._y0, y = card._yEnd;
+  const dy = (y != null ? y : y0) - y0;
+  card._y0 = null; card._yEnd = null;
+  const wasMoved = card._moved;
+  card._moved = false;
+  if(!wasMoved){
+    card.style.transform = "";
+    card.classList.remove("swipe-good","swipe-bad");
+    return;
+  }
+  if(dy < -55){
+    card.classList.remove("swipe-bad");
+    card.classList.add("swipe-good");
+    resolveWord(true);
+  } else if(dy > 55){
+    card.classList.remove("swipe-good");
+    card.classList.add("swipe-bad");
+    resolveWord(false);
+  } else {
+    card.style.transform = "";
+    card.classList.remove("swipe-good","swipe-bad");
+  }
+}
+/* Тач-свайп */
+(function(){
+  const card=$("wordCard");
+  card.addEventListener("touchstart",e=>{
+    if(settings.control==="buttons") return;
+    if(turn && turn.locked) return;
+    swipeStart(e.touches[0].clientY, e.touches[0].clientX, card);
+  },{passive:true});
+  card.addEventListener("touchmove",e=>{
+    if(!swipeActive) return;
+    card._yEnd = e.touches[0].clientY;
+    swipeMove(card._yEnd, card);
+  },{passive:true});
+  card.addEventListener("touchend",e=>{
+    if(!swipeActive) return;
+    card._yEnd = e.changedTouches[0].clientY;
+    swipeEnd(card);
+  },{passive:true});
+  card.addEventListener("touchcancel",e=>{
+    if(!swipeActive) return;
+    swipeEnd(card);
+  },{passive:true});
+})();
+/* Мышь-свайп (для ПК) */
+(function(){
+  const card=$("wordCard");
+  let down=false;
+  card.addEventListener("mousedown",e=>{
+    if(settings.control==="buttons") return;
+    if(turn && turn.locked) return;
+    down=true;
+    swipeStart(e.clientY, e.clientX, card);
+  });
+  window.addEventListener("mousemove",e=>{
+    if(!down) return;
+    card._yEnd = e.clientY;
+    swipeMove(e.clientY, card);
+  });
+  window.addEventListener("mouseup",e=>{
+    if(!down) return;
+    down=false;
+    card._yEnd = e.clientY;
+    swipeEnd(card);
+  });
+})();
+function togglePause(){
+  if(!turn || turn.locked) return;
+  game.paused = !game.paused;
+  if(game.paused){ game.pausedAt = performance.now(); }
+  else { game.startedAt += (performance.now() - game.pausedAt); }
+  $("wordCard").classList.toggle("paused", game.paused);
+  $("pauseOverlay").classList.toggle("show", game.paused);
+  sfx("tick");
+}
+function finishTurnAsk(){
+  if(!turn) return;
+  if(game.timeUp && turn.current){ alert("Сначала отметьте последнее слово (угадал или пропустил)"); return; }
+  if(turn.words.length>0){
+    if(!confirm("Завершить ход досрочно? Слов в ходе: "+turn.words.length)) return;
+  }
+  turn.locked=true; endTurn();
+}
+function endTurn(){
+  clearInterval(game.timerId);
+  const t=currentTeam();
+  t.score += turn.score;
+  t.rounds.push(turn.score);
+  t.words = t.words.concat(turn.words);
+  if(checkWin()){ showFinal(); return; }
+  renderResults();
+}
+function checkWin(){ return teams.some(t=>t.score>=settings.target); }
+
+/* ---------- Результаты: колонки по командам, последнее слово вверху ---------- */
+function renderResults(){
+  const cur = currentTeam();
+  const order = teams.slice().sort((a,b)=> b.score-a.score || a.name.localeCompare(b.name));
+  const head = order.map(x=>{
+    const isCur = x===cur;
+    return "<div class='results-team"+(isCur?" current":"")+"'>"+
+      "<b>"+esc(x.name)+(isCur?" ▶":"")+"</b>"+
+      "<div class='sc'>"+x.score+"</div>"+
+      "<div class='rd'>"+x.rounds.map(r=>(r>=0?"+":"")+r).join(", ")+"</div>"+
+      "</div>";
+  }).join("");
+  $("resultsHead").innerHTML = head;
+
+  const maxLen = Math.max(...order.map(t=>t.words.length), 0);
+  let html = "<tr><th>#</th>" + order.map(t=>"<th>"+esc(t.name)+"</th>").join("") + "</tr>";
+  for(let row=0; row<maxLen; row++){
+    html += "<tr><td>"+(row+1)+"</td>";
+    order.forEach(t=>{
+      const arr = t.words;
+      const w = arr.length > row ? arr[arr.length - 1 - row] : null;
+      if(!w){ html += "<td style='color:var(--muted)'>—</td>"; }
+      else { html += "<td class='"+(w.ok?"ok":"no")+"'>"+esc(w.w)+" "+(w.ok?"✓":"✗")+"</td>"; }
+    });
+    html += "</tr>";
+  }
+  $("wordTable").innerHTML = html;
+  showScreen("scr-results");
+  sfx("end");
+}
+function nextTurn(){
+  game.orderPos=(game.orderPos+1)%teams.length;
+  showMemo();
+}
+function showFinal(){
+  const winners=teams.filter(t=>t.score>=settings.target);
+  $("winnerText").textContent = winners.length>1 ? "Ничья: "+winners.map(w=>"«"+w.name+"»").join(" и ") : "Победила команда «"+winners[0].name+"»!";
+  $("finalTable").innerHTML="<tr><th>Команда</th><th>Очки</th></tr>"+
+    teams.slice().sort((a,b)=>b.score-a.score).map(x=>"<tr><td>"+esc(x.name)+"</td><td><b>"+x.score+"</b></td></tr>").join("");
+  $("finalHist").innerHTML=teams.map(t=>{
+    const guessed=t.words.filter(w=>w.ok).length;
+    return "<div style='margin:10px 0'><b>"+esc(t.name)+"</b> <span class='sub'>угадано "+guessed+" из "+t.words.length+"</span>"+
+      t.words.map(w=>"<div class='word-hist'><span>"+esc(w.w)+"</span><span class='"+(w.ok?"ok":"no")+"'>"+(w.ok?"✓":"✗")+"</span></div>").join("")+"</div>";
+  }).join("");
+  showScreen("scr-final");
+  sfx("end"); vibrate([100,60,100,60,200]);
+}
+function newGame(){ teams=[]; usedWords=new Set(); renderTeams(); showScreen("scr-teams"); }
+
+/* ---------- Старт ---------- */
+renderSettings();
+document.body.dataset.theme=settings.theme;
+if(settings.theme==="custom") applyCustomColors();
+updateCardHints();
+if(!load("krok_seen_rules",false)) openRules();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

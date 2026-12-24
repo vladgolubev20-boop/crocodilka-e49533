@@ -1,0 +1,12 @@
+{
+  "name": "Крокодил — игра для компании",
+  "short_name": "Крокодил",
+  "description": "Игра для компании: один объясняет — другой угадывает",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1218",
+  "theme_color": "#7c9cff",
+  "lang": "ru",
+ 
